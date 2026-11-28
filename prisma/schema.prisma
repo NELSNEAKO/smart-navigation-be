@@ -43,6 +43,7 @@ model Floor {
   building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   label      String
   order      Int      @default(0)
+  photoIds   String[] @db.ObjectId // e.g. floor plan, hallway (first = cover)
   rooms      Room[]
 }
 

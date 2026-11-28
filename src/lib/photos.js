@@ -24,7 +24,7 @@ export async function assertPhotosExist(ids) {
 
 let cleaning = false
 /**
- * Delete photos no building or room uses any more (removed, or their building/room was deleted).
+ * Delete photos no building, floor or room uses any more (removed, or their building/room was deleted).
  * Photos younger than a day are kept: they may be uploaded but not saved yet.
  * Runs in the background after building/floor/room changes; errors are only logged.
  */
@@ -32,12 +32,13 @@ export function cleanupPhotos() {
   if (cleaning) return
   cleaning = true
   ;(async () => {
-    const [photos, buildings, rooms] = await Promise.all([
+    const [photos, buildings, floors, rooms] = await Promise.all([
       prisma.photo.findMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } }, select: { id: true } }),
       prisma.building.findMany({ select: { photoIds: true } }),
+      prisma.floor.findMany({ select: { photoIds: true } }),
       prisma.room.findMany({ select: { photoIds: true } }),
     ])
-    const used = new Set([...buildings, ...rooms].flatMap((x) => x.photoIds || []))
+    const used = new Set([...buildings, ...floors, ...rooms].flatMap((x) => x.photoIds || []))
     const unused = photos.map((p) => p.id).filter((id) => !used.has(id))
     if (unused.length) await prisma.photo.deleteMany({ where: { id: { in: unused } } })
   })()
