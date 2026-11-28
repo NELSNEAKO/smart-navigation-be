@@ -21,7 +21,8 @@ model Building {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   description String?
-  photoUrl    String?
+  photoUrl    String? // old: a pasted link. New photos are uploaded: photoIds (first = cover)
+  photoIds    String[] @db.ObjectId
   // One of BUILDING_CATEGORIES in src/routes/buildings.js (validated there, not a Prisma enum,
   // so the list can change without a database migration).
   category    String?
@@ -58,7 +59,9 @@ model Room {
   floor   Floor    @relation(fields: [floorId], references: [id], onDelete: Cascade)
   name    String
   type    RoomType @default(classroom)
-  notes   String?
+  notes   String? // how to find it, e.g. "Left stairs, beside the restroom"
+  description String? // what it is / what's inside
+  photoIds String[] @db.ObjectId
 }
 
 model Node {
@@ -130,4 +133,15 @@ model MapFeature {
   widthM    Float? // roads and crossings
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// An uploaded photo (building or room), stored in MongoDB so no file host is needed.
+// The browser shrinks it before upload (about 1280 px, JPEG), so each one is ~100-300 KB.
+// Referenced by Building.photoIds / Room.photoIds; unreferenced ones are cleaned up (lib/photos.js).
+model Photo {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  mime      String
+  data      Bytes
+  size      Int
+  createdAt DateTime @default(now())
 }

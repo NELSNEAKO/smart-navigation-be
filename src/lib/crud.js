@@ -8,7 +8,7 @@ import { assertId, clean } from './validate.js'
  * parse(body, { partial }) validates the body and returns the data object.
  * Hooks let a route add checks or side effects (e.g. edge distances).
  */
-export function crudRouter(modelName, { parse, orderBy, include, beforeSave, afterSave } = {}) {
+export function crudRouter(modelName, { parse, orderBy, include, beforeSave, afterSave, afterDelete } = {}) {
   const model = prisma[modelName]
   const router = Router()
 
@@ -42,7 +42,9 @@ export function crudRouter(modelName, { parse, orderBy, include, beforeSave, aft
   })
 
   router.delete('/:id', async (req, res) => {
-    await model.delete({ where: { id: assertId(req.params.id) } })
+    const itemId = assertId(req.params.id)
+    await model.delete({ where: { id: itemId } })
+    if (afterDelete) await afterDelete(itemId)
     res.status(204).end()
   })
 

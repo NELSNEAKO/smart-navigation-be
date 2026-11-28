@@ -16,6 +16,7 @@ import paths from './routes/paths.js'
 import popular from './routes/popular.js'
 import campus from './routes/campus.js'
 import features from './routes/features.js'
+import photos from './routes/photos.js'
 
 const app = express()
 app.disable('x-powered-by')
@@ -52,6 +53,7 @@ app.use('/api/paths', paths)
 app.use('/api/popular', popular)
 app.use('/api/campus', campus)
 app.use('/api/features', features)
+app.use('/api/photos', photos)
 app.use('/api/events', events)
 app.use('/api/logs', logs)
 app.use('/api/reports', reports)
@@ -62,6 +64,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message })
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'That file is too large' })
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body' })
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2025') return res.status(404).json({ error: 'Not found' })
