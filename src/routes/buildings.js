@@ -6,6 +6,12 @@ import { photoIds, assertPhotosExist, cleanupPhotos } from '../lib/photos.js'
 // Keep in sync with smart-navigation-fe/src/lib/categories.js
 export const BUILDING_CATEGORIES = ['academic', 'administration', 'library', 'food', 'health', 'sports', 'services', 'home-management']
 
+function hiddenFlag(b) {
+  if (b?.hidden === undefined) return undefined
+  if (typeof b.hidden !== 'boolean') throw new HttpError(400, 'hidden must be true or false')
+  return b.hidden
+}
+
 export default crudRouter('building', {
   orderBy: { name: 'asc' },
   parse: (b, { partial }) => {
@@ -20,6 +26,7 @@ export default crudRouter('building', {
       description: str(b, 'description', { max: 2000 }),
       photoUrl: str(b, 'photoUrl', { max: 1000 }),
       photoIds: photoIds(b),
+      hidden: hiddenFlag(b),
       category,
       shape: buildingShape(b), // null clears it (MongoDB accepts plain null for Json fields)
       lat: lat(b, { required: !partial }),

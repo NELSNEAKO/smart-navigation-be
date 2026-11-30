@@ -47,7 +47,7 @@ render.yaml             optional Render Blueprint
 - `CORS_ORIGIN` (optional): comma-separated allowed origins
 
 ## Data models (Prisma, MongoDB)
-Admin(email unique, passwordHash) · Building(name, description, photoUrl (old pasted link), photoIds, lat, lng) · Floor(buildingId, label, order, photoIds) · Room(floorId, name, type: classroom|office|restroom|lab, notes (how to find it), description, photoIds) · Photo(mime, data Bytes, size) · Node(lat, lng, code?, label?, buildingId? for entrances) · Edge(fromId, toId, distanceM) · Event(title, body, startsAt, endsAt?) · SearchLog(query?, fromCode?, buildingId?, createdAt)
+Admin(email unique, passwordHash) · Building(name, description, photoUrl (old pasted link), photoIds, hidden? (not listed for visitors), lat, lng) · Floor(buildingId, label, order, photoIds) · Room(floorId, name, type: classroom|office|restroom|lab, notes (how to find it), description, photoIds) · Photo(mime, data Bytes, size) · Node(lat, lng, code?, label?, buildingId? for entrances) · Edge(fromId, toId, distanceM) · Event(title, body, startsAt, endsAt?) · SearchLog(query?, fromCode?, buildingId?, createdAt)
 - Every id: `String @id @default(auto()) @map("_id") @db.ObjectId`.
 - `Node.code` must be unique when set. This is checked in `routes/nodes.js`, not with `@unique`, because a MongoDB unique index rejects several nodes with no code.
 - Deleting a building cascades to floors and rooms; its entrance nodes keep existing with `buildingId` cleared. Deleting a node deletes its edges.

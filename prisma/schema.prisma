@@ -23,6 +23,9 @@ model Building {
   description String?
   photoUrl    String? // old: a pasted link. New photos are uploaded: photoIds (first = cover)
   photoIds    String[] @db.ObjectId
+  // true = not listed for visitors (search, categories, labels); its outline still shows on the map.
+  // Optional so older documents without the field read as null (= shown).
+  hidden      Boolean?
   // One of BUILDING_CATEGORIES in src/routes/buildings.js (validated there, not a Prisma enum,
   // so the list can change without a database migration).
   category    String?
