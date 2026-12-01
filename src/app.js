@@ -17,6 +17,7 @@ import popular from './routes/popular.js'
 import campus from './routes/campus.js'
 import features from './routes/features.js'
 import photos from './routes/photos.js'
+import feedback from './routes/feedback.js'
 
 const app = express()
 app.disable('x-powered-by')
@@ -54,6 +55,7 @@ app.use('/api/popular', popular)
 app.use('/api/campus', campus)
 app.use('/api/features', features)
 app.use('/api/photos', photos)
+app.use('/api/feedback', feedback)
 app.use('/api/events', events)
 app.use('/api/logs', logs)
 app.use('/api/reports', reports)

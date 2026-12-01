@@ -47,7 +47,7 @@ render.yaml             optional Render Blueprint
 - `CORS_ORIGIN` (optional): comma-separated allowed origins
 
 ## Data models (Prisma, MongoDB)
-Admin(email unique, passwordHash) · Building(name, description, photoUrl (old pasted link), photoIds, hidden? (not listed for visitors), lat, lng) · Floor(buildingId, label, order, photoIds) · Room(floorId, name, type: classroom|office|restroom|lab, notes (how to find it), description, photoIds) · Photo(mime, data Bytes, size) · Node(lat, lng, code?, label?, buildingId? for entrances) · Edge(fromId, toId, distanceM) · Event(title, body, startsAt, endsAt?) · SearchLog(query?, fromCode?, buildingId?, createdAt)
+Admin(email unique, passwordHash) · Building(name, description, photoUrl (old pasted link), photoIds, hidden? (not listed for visitors), lat, lng) · Floor(buildingId, label, order, photoIds) · Room(floorId, name, type: classroom|office|restroom|lab, notes (how to find it), description, photoIds) · Photo(mime, data Bytes, size) · Feedback(name?, rating 1-5, comment, approved?, seen?, createdAt; no IP stored) · Node(lat, lng, code?, label?, buildingId? for entrances) · Edge(fromId, toId, distanceM) · Event(title, body, startsAt, endsAt?) · SearchLog(query?, fromCode?, buildingId?, createdAt)
 - Every id: `String @id @default(auto()) @map("_id") @db.ObjectId`.
 - `Node.code` must be unique when set. This is checked in `routes/nodes.js`, not with `@unique`, because a MongoDB unique index rejects several nodes with no code.
 - Deleting a building cascades to floors and rooms; its entrance nodes keep existing with `buildingId` cleared. Deleting a node deletes its edges.
@@ -70,6 +70,7 @@ Admin: CRUD (`GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`) on `/api/
 - Campus area: single `Campus` document `{ name?, lat, lng, radiusM }` (radius 30–5000 m). `GET /api/campus` (public), `PUT /api/campus` (admin, upsert). Also returned as `campus` in `GET /api/map` (null until set).
 - Prisma's `groupBy` `orderBy: { _count }` is not applied reliably on MongoDB: rank grouped rows in JS (see `popular.js`, `reports.js`).
 - **Photos** are stored in MongoDB (`Photo`, no file host). `POST /api/photos` (admin) takes the raw image bytes (`Content-Type: image/jpeg|png|webp`, max 2 MB, first bytes checked) and returns `{ id, size }`; `GET /api/photos/:id` (public) serves it with a one-year immutable cache. `Building.photoIds` / `Floor.photoIds` / `Room.photoIds` (max 10, first = cover) are validated to exist on save. `lib/photos.js` `cleanupPhotos()` runs in the background after building/floor/room writes and deletes photos nothing uses that are older than a day (younger ones may be uploaded but not saved yet). The frontend shrinks photos to 1280 px JPEG before upload.
+- **Feedback** (`routes/feedback.js`): `POST /api/feedback` public `{ name?, rating 1-5, comment 3-1000, website }` (`website` is a honeypot: filled = silently ignored), in-memory rate limit 5 per 10 min per IP (429; the IP is never stored); `GET /api/feedback/public` approved only (newest 12, no internal fields); admin `GET /api/feedback`, `PUT /:id { approved }` (also marks seen), `DELETE /:id`, `POST /seen` (mark all seen).
 - `Edge.distanceM` is always computed here with haversine (never from the client), and recomputed when a node moves.
 - Edges are undirected; linking A-B when B-A exists returns 409.
 

@@ -149,3 +149,18 @@ model Photo {
   size      Int
   createdAt DateTime @default(now())
 }
+
+// Visitor feedback / review of the app. No IP or device data is stored.
+// approved = shown on the visitor home screen; seen = the admin has looked at it.
+// Optional booleans so missing values read as false.
+model Feedback {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String?
+  rating    Int
+  comment   String
+  approved  Boolean?
+  seen      Boolean?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
