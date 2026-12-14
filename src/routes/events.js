@@ -3,6 +3,7 @@ import { prisma } from '../db.js'
 import { crudRouter } from '../lib/crud.js'
 import { requireAdmin } from '../middleware/requireAdmin.js'
 import { HttpError, str, date } from '../lib/validate.js'
+import { startOfCampusDay } from '../lib/time.js'
 
 const router = Router()
 
@@ -13,8 +14,7 @@ router.get('/', (req, res, next) => (req.query.all ? requireAdmin(req, res, next
     return res.json(await prisma.event.findMany({ orderBy: { startsAt: 'desc' } }))
   }
   const now = new Date()
-  const startOfToday = new Date(now)
-  startOfToday.setHours(0, 0, 0, 0)
+  const startOfToday = startOfCampusDay(now) // Philippine midnight, not the server's (UTC)
   const events = await prisma.event.findMany({
     where: {
       OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: startOfToday } }],
