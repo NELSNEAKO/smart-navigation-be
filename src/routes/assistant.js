@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { prisma } from '../db.js'
 import { HttpError } from '../lib/validate.js'
 import { groqChat, groqReady, GroqError } from '../lib/groq.js'
+import { CAMPUS_TIME_ZONE, startOfCampusDay } from '../lib/time.js'
 
 // "Ask the campus guide": a visitor asks in plain words ("Asa ang CR?") and the AI answers
 // from this campus's own data. When the answer is a place it also picks it, and the app's
@@ -14,7 +15,7 @@ import { groqChat, groqReady, GroqError } from '../lib/groq.js'
 // Chats are not stored. Only the question goes to SearchLog (like a search) for the reports.
 const router = Router()
 
-const TIME_ZONE = 'Asia/Manila'
+const TIME_ZONE = CAMPUS_TIME_ZONE
 const MAX_MESSAGES = 10 // only the latest turns are sent to the AI
 const MAX_CHARS = 500
 
@@ -41,8 +42,7 @@ const short = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || ''
 async function campusFacts() {
   if (Date.now() - cache.at < 60_000) return cache
   const now = new Date()
-  const startOfToday = new Date(now)
-  startOfToday.setHours(0, 0, 0, 0)
+  const startOfToday = startOfCampusDay(now) // Philippine midnight, not the server's (UTC)
   const [campus, buildings, events] = await Promise.all([
     prisma.campus.findFirst(),
     prisma.building.findMany({
